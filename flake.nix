@@ -106,6 +106,7 @@
       mex = mex.packages.${system}.default;
       playwright-mcp = mcp-servers-nix.packages.${system}.playwright-mcp;
       ketch = ketch.packages.${system}.default;
+      voxtype = llm.voxtype;
     });
 
     homeManagerModules = {
