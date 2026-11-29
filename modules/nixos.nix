@@ -296,8 +296,8 @@ in {
           GIT_SSH_COMMAND = sshCmd;
           NIX_SSHOPTS =
             if wrCfg.sshKeyPath != null
-            then "-i ${wrCfg.sshKeyPath} -o IdentitiesOnly=yes -o BatchMode=yes"
-            else "-o BatchMode=yes";
+            then "-i ${wrCfg.sshKeyPath} -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=accept-new"
+            else "-o BatchMode=yes -o StrictHostKeyChecking=accept-new";
           XDG_CACHE_HOME = "/var/cache/nix-ai-weekend-reload";
         };
         path = with pkgs; [
