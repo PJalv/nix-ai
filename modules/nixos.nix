@@ -328,17 +328,31 @@ in {
           git config --global --add safe.directory ${lib.escapeShellArg wrCfg.flakeDir}
           git config --global --add safe.directory "$repo"
 
+          retry_git() {
+            local attempt
+            for attempt in 1 2 3 4 5; do
+              if "$@"; then
+                return 0
+              fi
+              echo "git command failed (attempt $attempt/5); retrying in 15s..." >&2
+              sleep 15
+            done
+            return 1
+          }
+
           if [ ! -d "$repo/.git" ]; then
             rm -rf "$repo"
-            git clone --branch ${lib.escapeShellArg wrCfg.nixAiBranch} ${lib.escapeShellArg wrCfg.nixAiRepoUrl} "$repo"
+            retry_git git clone --branch ${lib.escapeShellArg wrCfg.nixAiBranch} ${lib.escapeShellArg wrCfg.nixAiRepoUrl} "$repo"
           else
-            git -C "$repo" fetch origin ${lib.escapeShellArg wrCfg.nixAiBranch}
+            retry_git git -C "$repo" fetch origin ${lib.escapeShellArg wrCfg.nixAiBranch}
             git -C "$repo" checkout ${lib.escapeShellArg wrCfg.nixAiBranch}
             git -C "$repo" reset --hard "origin/${wrCfg.nixAiBranch}"
             git -C "$repo" clean -fd
           fi
 
           cd "$repo"
+          old_lock="/var/lib/nix-ai-reload/prev-flake.lock"
+          cp -f flake.lock "$old_lock"
           old_hash=$(sha256sum flake.lock | awk '{print $1}')
           nix flake update ${updateArgs}
           new_hash=$(sha256sum flake.lock | awk '{print $1}')
@@ -410,7 +424,44 @@ in {
             "$executable" --version || true
           fi
 
+          new_system=$(readlink -f /run/current-system)
           printf '%s\n' "$new_hash" > "$applied_file"
+
+          # Write a readable summary for downstream digest tasks (e.g. T3 scheduled task).
+          closure_diff=$(nix store diff-closures "$prev_system" "$new_system" 2>/dev/null || true)
+          jq -n \
+            --arg timestamp "$(date -Iseconds)" \
+            --arg oldHash "$old_hash" \
+            --arg newHash "$new_hash" \
+            --arg prevSystem "$prev_system" \
+            --arg newSystem "$new_system" \
+            --arg closureDiff "$closure_diff" \
+            --slurpfile before "$old_lock" \
+            --slurpfile after "$repo/flake.lock" '
+            def inputMap($g):
+              ($g.nodes[$g.root].inputs // {}) | to_entries | map({
+                key: .key,
+                value: ($g.nodes[.value].locked.rev // null)
+              }) | from_entries;
+            (inputMap($before[0])) as $b |
+            (inputMap($after[0])) as $a |
+            {
+              timestamp: $timestamp,
+              oldHash: $oldHash,
+              newHash: $newHash,
+              prevSystem: $prevSystem,
+              newSystem: $newSystem,
+              changedInputs: (
+                ($a | keys) | map(select($b[.] != $a[.])) | map({
+                  key: .,
+                  value: { old: ($b[.] // null), new: $a[.] }
+                }) | from_entries
+              ),
+              closureDiff: $closureDiff
+            }
+          ' > /var/lib/nix-ai-reload/last-update.json.tmp
+          chmod 644 /var/lib/nix-ai-reload/last-update.json.tmp
+          mv -f /var/lib/nix-ai-reload/last-update.json.tmp /var/lib/nix-ai-reload/last-update.json
 
           ${lib.optionalString wrCfg.pushVerifiedLock ''
             if [ "$old_hash" != "$new_hash" ]; then
@@ -419,7 +470,7 @@ in {
               git -C "$repo" add flake.lock
               if ! git -C "$repo" diff --cached --quiet; then
                 git -C "$repo" commit -m "chore: weekend nix-ai lock update ($(date +%Y-%m-%d))"
-                git -C "$repo" push origin ${lib.escapeShellArg wrCfg.nixAiBranch}
+                retry_git git -C "$repo" push origin ${lib.escapeShellArg wrCfg.nixAiBranch}
                 echo "Pushed verified nix-ai flake.lock to origin/${wrCfg.nixAiBranch}"
               fi
             fi
