@@ -79,11 +79,11 @@
         "systems": "systems"
       },
       "locked": {
-        "lastModified": 1796539101,
-        "narHash": "sha256-GdbvJgIiMohnFfsPAjgdZemY50qJgypTSupd6pDVfns=",
+        "lastModified": 1797129247,
+        "narHash": "sha256-ucsVAaU3NytWxd2iTk/WYncsn2NLQMFoiaRHExBxpfg=",
         "owner": "numtide",
         "repo": "llm-agents.nix",
-        "rev": "08b7e31f36a9e1edbbe03075e53bf384193cb41d",
+        "rev": "428ae45b531853753cd09de94523b0691feec3c3",
         "type": "github"
       },
       "original": {
@@ -134,11 +134,11 @@
     },
     "nixpkgs": {
       "locked": {
-        "lastModified": 1796122893,
-        "narHash": "sha256-yWdn0ZJynCd2MH6Phnh4CBRNBgvkEQt07eGAvPh0yQ8=",
+        "lastModified": 1796459985,
+        "narHash": "sha256-AZFmkgxVzf8pAhn1IBXYyU2NJbHI5o0zg+6ptEIfHbA=",
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "0239e8531fa85b5e6c75eb4bac462c20a9aae230",
+        "rev": "81aaf405385a4a2b475fa9983647adf5e057f87b",
         "type": "github"
       },
       "original": {
@@ -280,11 +280,11 @@
         "t3code-source": "t3code-source"
       },
       "locked": {
-        "lastModified": 1796749718,
-        "narHash": "sha256-ZDFTMXS5Zd+y5/N7D6/fY7QDP+spuOeiWImg51VNrhM=",
+        "lastModified": 1797128807,
+        "narHash": "sha256-n4zS2nQx9wq0JK6NFyMXD4xkFkzHXz/tgDmo0wcYfbI=",
         "owner": "PJalv",
         "repo": "t3code-nightly-flake",
-        "rev": "3781ba9fd5e02f02b3b34185b1b5deadd2178b51",
+        "rev": "ab776b4ff83a876a7fa1dcf26ef16d0adb363409",
         "type": "github"
       },
       "original": {
@@ -296,17 +296,17 @@
     "t3code-source": {
       "flake": false,
       "locked": {
-        "lastModified": 1796695990,
-        "narHash": "sha256-ESOW0ql+Z3Tvqqz7JJsUOjO8vjP5cNez4WJVmvkliug=",
+        "lastModified": 1797127237,
+        "narHash": "sha256-CBDnPyRwzSiZSCuIBNgDSMDAIXyCLNok41kG1sp5pAw=",
         "owner": "PJalv",
         "repo": "t3code",
-        "rev": "62d8577602b6ce32b6969bea889db1ba6a2ef7c9",
+        "rev": "09921125241445a1fa24e98f0f9ab347097114b9",
         "type": "github"
       },
       "original": {
         "owner": "PJalv",
         "repo": "t3code",
-        "rev": "62d8577602b6ce32b6969bea889db1ba6a2ef7c9",
+        "rev": "09921125241445a1fa24e98f0f9ab347097114b9",
         "type": "github"
       }
     }
